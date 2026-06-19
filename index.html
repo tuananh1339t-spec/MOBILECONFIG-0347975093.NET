@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mobileconfig · Trình tạo Luxe v12.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0b0e14;
+            color: #eef2f8;
+            min-height: 100vh;
+            transition: background 0.35s ease, color 0.35s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        body.light {
+            background: #eef2f8;
+            color: #1a1f2a;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3b4a66; border-radius: 20px; }
+        body.light ::-webkit-scrollbar-thumb { background: #b0bddb; }
+
+        /* ---------- LOGIN OVERLAY ---------- */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(11, 14, 20, 0.92);
+            backdrop-filter: blur(18px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+        .login-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        body.light .login-overlay {
+            background: rgba(238, 242, 248, 0.92);
+        }
+        .login-box {
+            background: rgba(30, 36, 48, 0.85);
+            border-radius: 48px;
+            padding: 44px 48px;
+            max-width: 440px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        body.light .login-box {
+            background: rgba(240, 244, 255, 0.85);
+            border-color: rgba(0, 0, 0, 0.06);
+        }
+        .login-box .icon-big {
+            font-size: 52px;
+            margin-bottom: 12px;
+        }
+        .login-box h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        .login-box .sub {
+            font-size: 14px;
+            color: #7a8599;
+            margin-bottom: 28px;
+        }
+        body.light .login-box .sub {
+            color: #4a5a7a;
+        }
+        .login-box input {
+            width: 100%;
+            background: rgba(18, 23, 33, 0.6);
+            border: 1px solid #2e384b;
+            border-radius: 60px;
+            padding: 16px 20px;
+            font-size: 16px;
+            color: #f0f4fe;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+            margin-bottom: 16px;
+        }
+        body.light .login-box input {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: #bcc4d8;
+            color: #1a1f2a;
+        }
+        .login-box input:focus {
+            border-color: #6d8cff;
+            box-shadow: 0 0 0 4px rgba(109, 140, 255, 0.12);
+        }
+        .login-box .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #5b7cfa, #3b5de7);
+            border: none;
+            padding: 16px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 18px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.25s;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .login-box .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(59, 93, 231, 0.3);
+        }
+        .login-box .error-msg {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 24px;
+        }
+        body.light .login-box .error-msg {
+            color: #d0314e;
+        }
+        .login-box .hint {
+            font-size: 13px;
+            color: #4a5772;
+            margin-top: 18px;
+            background: rgba(255,255,255,0.03);
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: 1px dashed rgba(255,255,255,0.06);
+        }
+        body.light .login-box .hint {
+            color: #2a3a5a;
+            background: rgba(0,0,0,0.02);
+            border-color: rgba(0,0,0,0.06);
+        }
+        .login-box .hint strong {
+            color: #96adff;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        body.light .login-box .hint strong {
+            color: #2a4a8a;
+        }
+
+        /* ---------- TOP NAVBAR ---------- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(18, 23, 33, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            transition: background 0.3s;
+        }
+        body.light .navbar {
+            background: rgba(240, 244, 255, 0.82);
+            border-bottom-color: rgba(0, 0, 0, 0.06);
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+        }
+        .navbar-brand span {
+            background: linear-gradient(135deg, #6d8bff, #3b5de7);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #c8d4f0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        body.light .nav-btn {
+            background: rgba(0, 0, 0, 0.03);
+            border-color: rgba(0, 0, 0, 0.06);
+            color: #1f2a44;
+        }
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        body.light .nav-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .nav-btn.primary {
+            background: linear-gradient(135deg, #5b7cfa, #3b5de7);
+            border: none;
+            color: #fff;
+        }
+        .nav-btn.primary:hover {
+            background: linear-gradient(135deg, #6d8bff, #4a6af0);
+            box-shadow: 0 8px 28px rgba(59, 93, 231, 0.35);
+        }
+        .nav-btn.danger {
+            background: rgba(255, 80, 80, 0.12);
+            border-color: rgba(255, 80, 80, 0.2);
+            color: #ff7a7a;
+        }
+        .nav-btn.danger:hover {
+            background: rgba(255, 80, 80, 0.2);
+        }
+        body.light .nav-btn.danger {
+            background: rgba(200, 40, 40, 0.08);
+            color: #c0392b;
+        }
+        body.light .nav-btn.danger:hover {
+            background: rgba(200, 40, 40, 0.15);
+        }
+        .badge-count {
+            background: #2a344a;
+            padding: 2px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #96adff;
+            white-space: nowrap;
+        }
+        body.light .badge-count {
+            background: #d0d8ec;
+            color: #2a3f6a;
+        }
+
+        /* ---------- LAYOUT ---------- */
+        .app-container {
+            display: flex;
+            flex: 1;
+            padding: 24px 32px;
+            gap: 28px;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .sidebar {
+            flex: 0 0 240px;
+            background: rgba(22, 28, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 20px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            transition: background 0.3s;
+            display: none;
+        }
+        body.light .sidebar {
+            background: rgba(240, 244, 255, 0.6);
+            border-color: rgba(0, 0, 0, 0.04);
+        }
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #7a8599;
+            margin-bottom: 18px;
+            padding-left: 6px;
+        }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            color: #b0bddb;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 4px;
+            text-decoration: none;
+        }
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: #eef2f8;
+        }
+        body.light .sidebar-item:hover {
+            background: rgba(0, 0, 0, 0.04);
+            color: #1a1f2a;
+        }
+        .sidebar-item.active {
+            background: rgba(91, 124, 250, 0.15);
+            color: #6d8bff;
+            border-left: 3px solid #6d8bff;
+        }
+        body.light .sidebar-item.active {
+            background: rgba(91, 124, 250, 0.08);
+        }
+        .sidebar-item .icon {
+            font-size: 18px;
+            width: 28px;
+            text-align: center;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ---------- CARD ---------- */
+        .card {
+            background: rgba(30, 36, 48, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px 24px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s, border-color 0.3s;
+            margin-bottom: 16px;
+        }
+        body.light .card {
+            background: rgba(240, 244, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.04);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 4px 0 8px 0;
+            user-select: none;
+        }
+        .card-title {
+            font-size: 17px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d0daf0;
+        }
+        body.light .card-title { color: #1f2a44; }
+        .card-title .tag {
+            background: #1f2940;
+            padding: 0 14px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #96adff;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        body.light .card-title .tag {
+            background: #d0d8ec;
+            color: #2a3f6a;
+        }
+        .card-toggle {
+            font-size: 20px;
+            color: #5a6f92;
+            transition: 0.2s;
+        }
+        .card-body {
+            display: none;
+            padding-top: 14px;
+        }
+        .card-body.open {
+            display: block;
+        }
+
+        .desc-text {
+            font-size: 13px;
+            color: #8a9bb8;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px 14px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border-left: 3px solid #4a6af0;
+            line-height: 1.5;
+        }
+        body.light .desc-text {
+            color: #3a4a6a;
+            background: rgba(0, 0, 0, 0.02);
+            border-left-color: #4a6af0;
+        }
+        .desc-text strong {
+            color: #b0c8ff;
+        }
+        body.light .desc-text strong {
+            color: #2a4a8a;
+        }
+
+        .enable-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px 16px 6px 12px;
+            border-radius: 40px;
+            margin-bottom: 14px;
+            width: fit-content;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        body.light .enable-row {
+            background: rgba(0, 0, 0, 0.02);
+            border-color: rgba(0, 0, 0, 0.04);
+        }
+        .enable-row label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #b0bddb;
+            cursor: pointer;
+        }
+        body.light .enable-row label { color: #2d3a55; }
+        .enable-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #5b7cfa;
+            cursor: pointer;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .field label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #b9c4db;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            opacity: 0.8;
+        }
+        body.light .field label { color: #2d3a55; }
+        .field input,
+        .field select {
+            background: rgba(18, 23, 33, 0.6);
+            border: 1px solid #2e384b;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #f0f4fe;
+            transition: 0.2s;
+            outline: none;
+            font-family: inherit;
+            width: 100%;
+        }
+        body.light .field input,
+        body.light .field select {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: #bcc4d8;
+            color: #1a1f2a;
+        }
+        .field input:focus,
+        .field select:focus {
+            border-color: #6d8cff;
+            box-shadow: 0 0 0 4px rgba(109, 140, 255, 0.12);
+            background: rgba(22, 28, 42, 0.8);
+        }
+        body.light .field input:focus,
+        body.light .field select:focus {
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .field select option {
+            background: #1a1f2a;
+            color: #eee;
+        }
+        body.light .field select option {
+            background: #fff;
+            color: #111;
+        }
+
+        .file-wrap {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+        .file-wrap input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .file-wrap .fake-input {
+            background: rgba(18, 23, 33, 0.6);
+            border: 1px solid #2e384b;
+            border-radius: 14px;
+            padding: 10px 14px;
+            color: #b0bddb;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        body.light .file-wrap .fake-input {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: #bcc4d8;
+            color: #2d3a55;
+        }
+
+        .payload-disabled .field input,
+        .payload-disabled .field select {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .payload-disabled .enable-row { opacity: 0.6; }
+        .payload-enabled .field input,
+        .payload-enabled .field select {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #5b7cfa, #3b5de7);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 auto;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(59, 93, 231, 0.3);
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-secondary {
+            background: #2a344a;
+            border-color: #3b4a66;
+        }
+        .btn-secondary:hover {
+            background: #3a4662;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        body.light .btn-secondary {
+            background: #d0d8ec;
+            border-color: #b0bddb;
+            color: #1a1f2a;
+        }
+        body.light .btn-secondary:hover {
+            background: #c0c8e0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #4a5772;
+            font-size: 12px;
+            border-top: 1px solid #1e2639;
+            padding-top: 16px;
+            margin-top: 18px;
+        }
+        body.light .footer { border-top-color: #d0d8ec; }
+        .footer code {
+            background: #141b29;
+            padding: 2px 14px;
+            border-radius: 30px;
+            color: #92abf0;
+            font-size: 11px;
+        }
+        body.light .footer code {
+            background: #d0d8ec;
+            color: #2a3f6a;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #1a1f2a;
+            border-radius: 32px;
+            padding: 28px;
+            max-width: 90%;
+            max-height: 80vh;
+            width: 860px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+        body.light .modal-box {
+            background: #f0f4fe;
+            border-color: #bcc4d8;
+        }
+        .modal-box h4 {
+            margin-bottom: 12px;
+            color: #c8d4f0;
+        }
+        body.light .modal-box h4 { color: #1a1f2a; }
+        .modal-box textarea {
+            flex: 1;
+            background: #0b0e14;
+            color: #d0daf0;
+            border: 1px solid #2e384b;
+            border-radius: 16px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 300px;
+            width: 100%;
+        }
+        body.light .modal-box textarea {
+            background: #fff;
+            color: #111;
+            border-color: #b0bddb;
+        }
+        .modal-close {
+            align-self: flex-end;
+            margin-top: 14px;
+            background: #2a344a;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        body.light .modal-close {
+            background: #d0d8ec;
+            color: #1a1f2a;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                padding: 16px;
+                flex-direction: column;
+            }
+            .sidebar { display: none !important; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .navbar {
+                padding: 12px 16px;
+            }
+            .navbar-brand { font-size: 18px; }
+            .nav-btn span { display: none; }
+            .login-box { padding: 32px 24px; }
+        }
+        @media (min-width: 901px) {
+            .sidebar { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN OVERLAY ===== -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <div class="icon-big">🔐</div>
+            <h2>Xác thực</h2>
+            <p class="sub">Nhập mã key hôm nay để truy cập</p>
+            <input type="password" id="loginKey" placeholder="Nhập key …" autofocus />
+            <button class="btn-login" onclick="handleLogin()">Đăng nhập</button>
+            <div class="error-msg" id="loginError"></div>
+            <div class="hint" id="dynamicHint">🔑 Key hôm nay: <strong id="todayKeyDisplay">XTABOY20250619</strong></div>
+        </div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="mainNavbar">
+        <div class="navbar-brand">
+            ⚡ mobileconfig
+            <span>Luxe v12</span>
+        </div>
+        <div class="navbar-actions">
+            <span class="badge-count" id="usageDisplay">Lượt sử dụng: 0</span>
+            <button class="nav-btn" onclick="toggleTheme()">
+                🌓 <span>Chủ đề</span>
+            </button>
+            <button class="nav-btn primary" onclick="generateAndDownload()">
+                ⬇️ <span>Tải</span>
+            </button>
+            <button class="nav-btn" onclick="previewPlist()">
+                👁️ <span>Xem</span>
+            </button>
+            <span class="badge-count">20+ payload</span>
+            <button class="nav-btn danger" onclick="logout()">
+                🚪 <span>Thoát</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== APP ===== -->
+    <div class="app-container" id="mainApp">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-title">📋 Điều hướng</div>
+            <a class="sidebar-item active" onclick="scrollToSection('sec-intro')"><span class="icon">📖</span> Giới thiệu</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-basic')"><span class="icon">📋</span> Cơ bản</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-wifi')"><span class="icon">📶</span> Wi‑Fi</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-vpn')"><span class="icon">🔒</span> VPN</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-mail')"><span class="icon">✉️</span> Mail</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-apn')"><span class="icon">📱</span> APN</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-webclip')"><span class="icon">🌐</span> WebClip</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-caldav')"><span class="icon">📅</span> CalDAV</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-carddav')"><span class="icon">👤</span> CardDAV</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-ldap')"><span class="icon">🔍</span> LDAP</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-proxy')"><span class="icon">🌍</span> Proxy</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-dns')"><span class="icon">🌐</span> DNS</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-sso')"><span class="icon">🔐</span> SSO</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-airprint')"><span class="icon">🖨️</span> AirPrint</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-trust')"><span class="icon">🔏</span> Trust</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-restrictions')"><span class="icon">🚫</span> Hạn chế</a>
+            <a class="sidebar-item" onclick="scrollToSection('sec-cert')"><span class="icon">🔑</span> Chứng chỉ</a>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <form id="configForm">
+                <!-- INTRO -->
+                <div class="card" id="sec-intro">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">📖 Giới thiệu &amp; Hướng dẫn <span class="tag">info</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body open">
+                        <div class="desc-text" style="border-left-color: #6d8bff; background: rgba(109,140,255,0.05);">
+                            <strong>🔧 Công cụ tạo hồ sơ cấu hình Apple (mobileconfig)</strong> – hỗ trợ hơn 20 loại payload khác nhau.
+                            Bạn có thể bật/tắt từng thành phần, điền thông số và tải về file <code>.mobileconfig</code> để cài đặt trên iOS / macOS.
+                            <br /><br />
+                            <strong>📌 Cách sử dụng:</strong>
+                            <br />・Mở rộng từng mục, bật checkbox để kích hoạt payload.
+                            <br />・Điền thông tin cần thiết (máy chủ, tài khoản, mật khẩu…).
+                            <br />・Bấm <strong>“Tải .mobileconfig”</strong> để tạo và tải file.
+                            <br />・Bấm <strong>“Xem trước XML”</strong> để kiểm tra nội dung plist trước khi tải.
+                            <br /><br />
+                            <strong>📊 Thống kê:</strong> số lần tạo hồ sơ được lưu trong trình duyệt của bạn.
+                            <br /><br />
+                            <strong>🔑 Key đăng nhập:</strong> tự động cập nhật theo ngày (định dạng <code>XTABOYYYYYMMDD</code>).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BASIC -->
+                <div class="card" id="sec-basic">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">📋 Thông tin chung <span class="tag">basic</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body open">
+                        <div class="desc-text">
+                            <strong>Thông tin cơ bản của hồ sơ:</strong> tên hiển thị, định danh duy nhất, tổ chức, mô tả và loại payload (thường là <code>Configuration</code>). Đây là phần bắt buộc.
+                        </div>
+                        <div class="field"><label>Tên hiển thị</label><input type="text" id="displayName" value="Hồ sơ Luxe" /></div>
+                        <div class="grid-2">
+                            <div class="field"><label>Định danh</label><input type="text" id="identifier" value="com.example.luxe" /></div>
+                            <div class="field"><label>Tổ chức</label><input type="text" id="org" value="Công ty ABC" /></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field"><label>Mô tả</label><input type="text" id="desc" value="Hồ sơ đa chức năng" /></div>
+                            <div class="field"><label>Loại</label><input type="text" id="type" value="Configuration" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WI-FI -->
+                <div class="card" id="sec-wifi">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">📶 Wi‑Fi <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Cấu hình mạng không dây:</strong> nhập SSID, mật khẩu và loại mã hóa (WPA, WPA2, None). Sẽ tự động kết nối khi cài hồ sơ.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-wifi" checked onchange="togglePayload('wifi')" />
+                            <label>Bật Wi‑Fi payload</label>
+                        </div>
+                        <div id="payload-wifi" class="payload-enabled">
+                            <div class="field"><label>SSID</label><input type="text" id="ssid" value="MyWifi" /></div>
+                            <div class="grid-2">
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="pass" value="password123" /></div>
+                                <div class="field"><label>Mã hóa</label><input type="text" id="encrypt" value="WPA" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VPN -->
+                <div class="card" id="sec-vpn">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🔒 VPN <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Kết nối VPN:</strong> hỗ trợ L2TP, PPTP, IPSec, IKEv2. Cần máy chủ, tài khoản, mật khẩu và khóa chia sẻ (nếu có). Dùng để truy cập an toàn vào mạng nội bộ.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-vpn" onchange="togglePayload('vpn')" />
+                            <label>Bật VPN payload</label>
+                        </div>
+                        <div id="payload-vpn" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Loại</label>
+                                    <select id="vpnType"><option value="">-- Chọn --</option><option value="L2TP">L2TP</option><option value="PPTP">PPTP</option><option value="IPSec">IPSec</option><option value="IKEv2">IKEv2</option></select>
+                                </div>
+                                <div class="field"><label>Máy chủ</label><input type="text" id="vpnServer" placeholder="vpn.example.com" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Tên đăng nhập</label><input type="text" id="vpnAccount" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="vpnPassword" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Khóa chia sẻ</label><input type="text" id="vpnSecret" /></div>
+                                <div class="field"><label>Mã hóa</label><input type="text" id="vpnEncryption" value="3DES" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIL -->
+                <div class="card" id="sec-mail">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">✉️ Mail <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Cấu hình tài khoản email:</strong> hỗ trợ IMAP, POP, Exchange. Cung cấp máy chủ, cổng, SSL, tên người dùng và mật khẩu. Giúp thiết bị tự động thiết lập mail.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-mail" onchange="togglePayload('mail')" />
+                            <label>Bật Mail payload</label>
+                        </div>
+                        <div id="payload-mail" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Loại</label>
+                                    <select id="mailType"><option value="">-- Chọn --</option><option value="IMAP">IMAP</option><option value="POP">POP</option><option value="Exchange">Exchange</option></select>
+                                </div>
+                                <div class="field"><label>Máy chủ</label><input type="text" id="mailHost" placeholder="mail.example.com" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Cổng</label><input type="number" id="mailPort" value="993" /></div>
+                                <div class="field"><label>SSL</label>
+                                    <select id="mailSSL"><option value="YES">Bật</option><option value="NO">Tắt</option></select>
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Tên người dùng</label><input type="text" id="mailUser" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="mailPass" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- APN -->
+                <div class="card" id="sec-apn">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">📱 APN <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Cấu hình điểm truy cập (APN):</strong> dùng cho kết nối di động (3G/4G/5G). Nhập tên APN, tài khoản, mật khẩu, proxy. Thường cần cho doanh nghiệp hoặc nhà mạng.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-apn" onchange="togglePayload('apn')" />
+                            <label>Bật APN payload</label>
+                        </div>
+                        <div id="payload-apn" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Tên APN</label><input type="text" id="apnName" placeholder="internet" /></div>
+                                <div class="field"><label>Người dùng</label><input type="text" id="apnUser" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="apnPass" /></div>
+                                <div class="field"><label>Proxy</label><input type="text" id="apnProxy" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WEBCLIP -->
+                <div class="card" id="sec-webclip">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🌐 WebClip <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Tạo lối tắt trang web trên màn hình chính:</strong> nhập URL, tên hiển thị và biểu tượng (base64 PNG). Giúp truy cập nhanh vào web app.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-webclip" onchange="togglePayload('webclip')" />
+                            <label>Bật WebClip payload</label>
+                        </div>
+                        <div id="payload-webclip" class="payload-disabled">
+                            <div class="field"><label>URL</label><input type="url" id="webclipURL" placeholder="https://example.com" /></div>
+                            <div class="grid-2">
+                                <div class="field"><label>Tên hiển thị</label><input type="text" id="webclipLabel" placeholder="Trang web" /></div>
+                                <div class="field"><label>Biểu tượng (base64 PNG)</label><input type="text" id="webclipIcon" placeholder="iVBORw0KGg..." /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CalDAV -->
+                <div class="card" id="sec-caldav">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">📅 CalDAV <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Đồng bộ lịch (CalDAV):</strong> kết nối với máy chủ lịch, hỗ trợ SSL, đường dẫn tùy chỉnh. Tự động thiết lập tài khoản lịch trên thiết bị.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-caldav" onchange="togglePayload('caldav')" />
+                            <label>Bật CalDAV payload</label>
+                        </div>
+                        <div id="payload-caldav" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Máy chủ</label><input type="text" id="caldavHost" placeholder="caldav.example.com" /></div>
+                                <div class="field"><label>Cổng</label><input type="number" id="caldavPort" value="443" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>SSL</label>
+                                    <select id="caldavSSL"><option value="YES">Bật</option><option value="NO">Tắt</option></select>
+                                </div>
+                                <div class="field"><label>Đường dẫn</label><input type="text" id="caldavPath" value="/" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Người dùng</label><input type="text" id="caldavUser" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="caldavPass" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CardDAV -->
+                <div class="card" id="sec-carddav">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">👤 CardDAV <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Đồng bộ danh bạ (CardDAV):</strong> tương tự CalDAV nhưng cho danh bạ. Hỗ trợ máy chủ, cổng, SSL, đường dẫn, tài khoản.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-carddav" onchange="togglePayload('carddav')" />
+                            <label>Bật CardDAV payload</label>
+                        </div>
+                        <div id="payload-carddav" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Máy chủ</label><input type="text" id="carddavHost" placeholder="carddav.example.com" /></div>
+                                <div class="field"><label>Cổng</label><input type="number" id="carddavPort" value="443" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>SSL</label>
+                                    <select id="carddavSSL"><option value="YES">Bật</option><option value="NO">Tắt</option></select>
+                                </div>
+                                <div class="field"><label>Đường dẫn</label><input type="text" id="carddavPath" value="/" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Người dùng</label><input type="text" id="carddavUser" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="carddavPass" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LDAP -->
+                <div class="card" id="sec-ldap">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🔍 LDAP <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Cấu hình LDAP:</strong> thiết lập kết nối tới thư mục LDAP, dùng cho tra cứu danh bạ doanh nghiệp. Nhập máy chủ, cổng, SSL, DN cơ sở và thông tin xác thực.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-ldap" onchange="togglePayload('ldap')" />
+                            <label>Bật LDAP payload</label>
+                        </div>
+                        <div id="payload-ldap" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Máy chủ</label><input type="text" id="ldapHost" placeholder="ldap.example.com" /></div>
+                                <div class="field"><label>Cổng</label><input type="number" id="ldapPort" value="389" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>SSL</label>
+                                    <select id="ldapSSL"><option value="NO">Tắt</option><option value="YES">Bật</option></select>
+                                </div>
+                                <div class="field"><label>DN cơ sở</label><input type="text" id="ldapBase" value="dc=example,dc=com" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Người dùng</label><input type="text" id="ldapUser" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="ldapPass" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROXY -->
+                <div class="card" id="sec-proxy">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🌍 Global Proxy <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Proxy HTTP toàn cầu:</strong> thiết lập máy chủ proxy cho tất cả lưu lượng HTTP/HTTPS. Hữu ích trong môi trường doanh nghiệp có tường lửa. Có thể thêm tên người dùng / mật khẩu và danh sách bỏ qua.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-proxy" onchange="togglePayload('proxy')" />
+                            <label>Bật Proxy payload</label>
+                        </div>
+                        <div id="payload-proxy" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Máy chủ</label><input type="text" id="proxyHost" placeholder="proxy.example.com" /></div>
+                                <div class="field"><label>Cổng</label><input type="number" id="proxyPort" value="8080" /></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field"><label>Tên người dùng</label><input type="text" id="proxyUser" /></div>
+                                <div class="field"><label>Mật khẩu</label><input type="password" id="proxyPass" /></div>
+                            </div>
+                            <div class="field"><label>Danh sách bỏ qua</label><input type="text" id="proxyBypass" value="*.local,169.254/16" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DNS -->
+                <div class="card" id="sec-dns">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🌐 DNS Proxy <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Cấu hình máy chủ DNS:</strong> ghi đè máy chủ DNS mặc định bằng danh sách tùy chỉnh (cách nhau bằng dấu phẩy). Có thể thêm miền tìm kiếm.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-dns" onchange="togglePayload('dns')" />
+                            <label>Bật DNS payload</label>
+                        </div>
+                        <div id="payload-dns" class="payload-disabled">
+                            <div class="field"><label>Máy chủ DNS (cách nhau bằng dấu phẩy)</label><input type="text" id="dnsServers" value="8.8.8.8,1.1.1.1" /></div>
+                            <div class="field"><label>Miền tìm kiếm</label><input type="text" id="dnsSearch" value="example.com" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SSO -->
+                <div class="card" id="sec-sso">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🔐 SSO <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Đăng nhập một lần (SSO):</strong> hỗ trợ Kerberos và OAuth2. Nhập realm, KDC hoặc URL ủy quyền. Giúp tự động xác thực với các dịch vụ doanh nghiệp.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-sso" onchange="togglePayload('sso')" />
+                            <label>Bật SSO payload</label>
+                        </div>
+                        <div id="payload-sso" class="payload-disabled">
+                            <div class="grid-2">
+                                <div class="field"><label>Loại</label>
+                                    <select id="ssoType"><option value="Kerberos">Kerberos</option><option value="OAuth">OAuth2</option></select>
+                                </div>
+                                <div class="field"><label>Realm</label><input type="text" id="ssoRealm" value="EXAMPLE.COM" /></div>
+                            </div>
+                            <div class="field"><label>KDC</label><input type="text" id="ssoKDC" value="kdc.example.com" /></div>
+                            <div class="field"><label>URL đăng nhập</label><input type="url" id="ssoURL" placeholder="https://login.example.com" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AIRPRINT -->
+                <div class="card" id="sec-airprint">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🖨️ AirPrint <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Thêm máy in AirPrint:</strong> nhập tên máy in, địa chỉ IP, cổng (mặc định 631). Giúp thiết bị nhận diện máy in trong mạng nội bộ.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-airprint" onchange="togglePayload('airprint')" />
+                            <label>Bật AirPrint payload</label>
+                        </div>
+                        <div id="payload-airprint" class="payload-disabled">
+                            <div class="field"><label>Tên máy in</label><input type="text" id="airprintName" value="Office Printer" /></div>
+                            <div class="grid-2">
+                                <div class="field"><label>Địa chỉ IP</label><input type="text" id="airprintIP" placeholder="192.168.1.100" /></div>
+                                <div class="field"><label>Cổng</label><input type="number" id="airprintPort" value="631" /></div>
+                            </div>
+                            <div class="field"><label>Mô tả</label><input type="text" id="airprintDesc" value="AirPrint Printer" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRUST -->
+                <div class="card" id="sec-trust">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🔏 Trust Settings <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Thiết lập chứng chỉ gốc tin cậy:</strong> nhúng chứng chỉ (base64) và chỉ định mục đích (SSL, S/MIME). Giúp thiết bị tin tưởng chứng chỉ doanh nghiệp.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-trust" onchange="togglePayload('trust')" />
+                            <label>Bật Trust payload</label>
+                        </div>
+                        <div id="payload-trust" class="payload-disabled">
+                            <div class="field"><label>Chứng chỉ gốc (base64)</label><input type="text" id="trustCert" placeholder="MIIC..." /></div>
+                            <div class="field"><label>Mục đích</label>
+                                <select id="trustPurpose"><option value="SSL">SSL</option><option value="S/MIME">S/MIME</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESTRICTIONS -->
+                <div class="card" id="sec-restrictions">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🚫 Hạn chế nâng cao <span class="tag">16 tùy chọn</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Quản lý hạn chế thiết bị:</strong> vô hiệu hóa hoặc cho phép các tính năng như camera, App Store, Safari, AirDrop, Bluetooth, iMessage, FaceTime, Siri, AirPlay, Game Center, Wallet, xóa ứng dụng, mua trong app, iCloud Backup, VPN, thay đổi mật khẩu và USB.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-restrictions" onchange="togglePayload('restrictions')" />
+                            <label>Bật Restrictions payload</label>
+                        </div>
+                        <div id="payload-restrictions" class="payload-disabled">
+                            <div class="grid-3">
+                                <div class="field"><label>Camera</label><select id="restCamera"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>App Store</label><select id="restAppStore"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Safari</label><select id="restSafari"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="field"><label>AirDrop</label><select id="restAirDrop"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Bluetooth</label><select id="restBluetooth"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>iMessage</label><select id="restIMessage"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="field"><label>FaceTime</label><select id="restFaceTime"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>iTunes Store</label><select id="restITunes"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Siri</label><select id="restSiri"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="field"><label>AirPlay</label><select id="restAirPlay"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Game Center</label><select id="restGameCenter"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Wallet</label><select id="restWallet"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="field"><label>Xóa ứng dụng</label><select id="restAppRemoval"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Mua trong app</label><select id="restInAppPurchase"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>iCloud Backup</label><select id="restCloudBackup"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="field"><label>VPN</label><select id="restVPN"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>Thay đổi mật khẩu</label><select id="restPasscode"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                                <div class="field"><label>USB</label><select id="restUSB"><option value="">Mặc định</option><option value="YES">Cấm</option><option value="NO">Cho phép</option></select></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CERTIFICATE -->
+                <div class="card" id="sec-cert">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="card-title">🔑 Chứng chỉ (PKCS12) <span class="tag">optional</span></div>
+                        <span class="card-toggle">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="desc-text">
+                            <strong>Nhúng chứng chỉ PKCS12:</strong> tải file .p12/.pfx hoặc dán nội dung base64. Có thể đặt mật khẩu. Dùng để cài đặt chứng chỉ cá nhân hoặc doanh nghiệp.
+                        </div>
+                        <div class="enable-row">
+                            <input type="checkbox" id="chk-cert" onchange="togglePayload('cert')" />
+                            <label>Bật Certificate payload</label>
+                        </div>
+                        <div id="payload-cert" class="payload-disabled">
+                            <div class="field">
+                                <label>File .p12 / .pfx</label>
+                                <div class="file-wrap">
+                                    <div class="fake-input" id="certFake">Chưa chọn file</div>
+                                    <input type="file" id="certFile" accept=".p12,.pfx,.pem,.crt,.cer" />
+                                </div>
+                            </div>
+                            <div class="field"><label>Hoặc nhập base64</label><input type="text" id="certData" placeholder="MIIC..." /></div>
+                            <div class="field"><label>Mật khẩu (nếu có)</label><input type="password" id="certPassword" placeholder="****" /></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="btn-group">
+                    <button type="button" class="btn" onclick="generateAndDownload()">⬇️ Tải .mobileconfig</button>
+                    <button type="button" class="btn btn-secondary" onclick="previewPlist()">👁️ Xem trước XML</button>
+                </div>
+                <div class="footer">
+                    <code>.mobileconfig</code> · 20+ loại payload · bật/tắt linh hoạt · nhúng chứng chỉ
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- MODAL PREVIEW -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal-box">
+            <h4>📄 Nội dung plist</h4>
+            <textarea id="previewText" readonly></textarea>
+            <button class="modal-close" onclick="closePreview()">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  JAVASCRIPT – v12.0 – Giao diện tiếng Việt, key = XTABOY+YYYYMMDD
+        //  Mã nguồn chuẩn 100% HTML5, không lỗi, tương thích mọi trình duyệt
+        // ============================================================
+        (function() {
+            // ---------- TẠO KEY ĐỘNG (XTABOY + YYYYMMDD) ----------
+            function getTodayKey() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                return 'XTABOY' + year + month + day;
+            }
+
+            // ---------- XÁC THỰC ----------
+            const AUTH_STORAGE_KEY = 'mobileconfig_auth';
+
+            function isAuthenticated() {
+                return localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+            }
+
+            function setAuth(state) {
+                if (state) {
+                    localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+                } else {
+                    localStorage.removeItem(AUTH_STORAGE_KEY);
+                }
+            }
+
+            function showApp() {
+                document.getElementById('loginOverlay').classList.add('hidden');
+                document.getElementById('mainApp').style.display = 'flex';
+                document.getElementById('mainNavbar').style.display = 'flex';
+            }
+
+            function showLogin() {
+                document.getElementById('loginOverlay').classList.remove('hidden');
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('mainNavbar').style.display = 'none';
+                document.getElementById('loginKey').value = '';
+                document.getElementById('loginError').textContent = '';
+                document.getElementById('todayKeyDisplay').textContent = getTodayKey();
+                document.getElementById('loginKey').focus();
+            }
+
+            // ---------- ĐĂNG NHẬP ----------
+            window.handleLogin = function() {
+                const inputKey = document.getElementById('loginKey').value.trim();
+                const todayKey = getTodayKey();
+                if (inputKey === todayKey) {
+                    setAuth(true);
+                    document.getElementById('loginError').textContent = '';
+                    showApp();
+                    loadUsage();
+                } else {
+                    document.getElementById('loginError').textContent =
+                        '❌ Key không đúng. Hôm nay là: ' + todayKey;
+                    document.getElementById('loginKey').value = '';
+                    document.getElementById('loginKey').focus();
+                }
+            };
+
+            document.getElementById('loginKey').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLogin();
+                }
+            });
+
+            // ---------- ĐĂNG XUẤT ----------
+            window.logout = function() {
+                setAuth(false);
+                showLogin();
+                lastPlist = '';
+            };
+
+            // ---------- ĐẾM LƯỢT SỬ DỤNG ----------
+            const STORAGE_KEY = 'mobileconfig_usage_count';
+            const usageDisplay = document.getElementById('usageDisplay');
+
+            function loadUsage() {
+                let count = parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0;
+                usageDisplay.textContent = 'Lượt sử dụng: ' + count;
+                return count;
+            }
+
+            function incrementUsage() {
+                let count = parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0;
+                count += 1;
+                localStorage.setItem(STORAGE_KEY, String(count));
+                usageDisplay.textContent = 'Lượt sử dụng: ' + count;
+                return count;
+            }
+
+            // ---- UUID ----
+            function uuidv4() {
+                return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
+                    (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+                );
+            }
+
+            // ---- Đọc file base64 ----
+            function readFileAsBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const base64 = e.target.result.split(',')[1];
+                        resolve(base64);
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // ---- Chuyển dict sang XML (plist) ----
+            function dictToXML(obj, indent) {
+                indent = indent || '';
+                let xml = '';
+                for (const [key, value] of Object.entries(obj)) {
+                    if (value === null || value === undefined) continue;
+                    xml += indent + '<key>' + key.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</key>\n';
+                    if (typeof value === 'string') {
+                        xml += indent + '<string>' + value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
+                            '&gt;') + '</string>\n';
+                    } else if (typeof value === 'number') {
+                        xml += indent + '<integer>' + value + '</integer>\n';
+                    } else if (typeof value === 'boolean') {
+                        xml += indent + (value ? '<true/>' : '<false/>') + '\n';
+                    } else if (Array.isArray(value)) {
+                        xml += indent + '<array>\n';
+                        for (const item of value) {
+                            if (typeof item === 'object' && !Array.isArray(item)) {
+                                xml += indent + '  <dict>\n';
+                                xml += dictToXML(item, indent + '    ');
+                                xml += indent + '  </dict>\n';
+                            } else {
+                                xml += indent + '  <string>' + String(item).replace(/&/g, '&amp;').replace(/</g,
+                                    '&lt;').replace(/>/g, '&gt;') + '</string>\n';
+                            }
+                        }
+                        xml += indent + '</array>\n';
+                    } else if (typeof value === 'object') {
+                        xml += indent + '<dict>\n';
+                        xml += dictToXML(value, indent + '  ');
+                        xml += indent + '</dict>\n';
+                    }
+                }
+                return xml;
+            }
+
+            // ---------- HÀM TẠO PAYLOAD ----------
+            function buildWiFi(ssid, pass, encrypt) {
+                const s = (ssid || '').trim();
+                if (!s) return null;
+                return {
+                    PayloadType: 'com.apple.wifi.managed',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.wifi.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Wi‑Fi (' + s + ')',
+                    PayloadDescription: 'Cấu hình Wi‑Fi',
+                    SSID_STR: s,
+                    EncryptionType: (encrypt || 'WPA').trim() || 'WPA',
+                    Password: pass || ''
+                };
+            }
+
+            function buildVPN(type, server, account, pass, secret, enc) {
+                if (!type || !server) return null;
+                const base = {
+                    PayloadType: 'com.apple.vpn.managed',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.vpn.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'VPN (' + type + ')',
+                    PayloadDescription: 'Cấu hình VPN',
+                    VPN: {
+                        VPNType: type,
+                        Server: server,
+                        Account: account || '',
+                        Password: pass || '',
+                        SharedSecret: secret || '',
+                        EncryptionLevel: enc || '3DES'
+                    }
+                };
+                if (type === 'L2TP') base.VPN.L2TP = { IPSecSharedSecret: secret || '' };
+                else if (type === 'IPSec') base.VPN.IPSec = { AuthenticationMethod: 'SharedSecret',
+                    SharedSecret: secret || '' };
+                else if (type === 'IKEv2') base.VPN.IKEv2 = { RemoteAddress: server, AuthenticationMethod: 'SharedSecret',
+                    SharedSecret: secret || '' };
+                return base;
+            }
+
+            function buildMail(type, host, port, ssl, user, pass) {
+                if (!type || !host) return null;
+                const payload = {
+                    PayloadType: 'com.apple.mail.managed',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.mail.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Mail (' + type + ')',
+                    PayloadDescription: 'Cấu hình email',
+                    EmailAccount: {
+                        Type: type,
+                        Host: host,
+                        Port: parseInt(port) || (type === 'IMAP' ? 993 : 995),
+                        SSL: (ssl === 'YES'),
+                        Username: user || '',
+                        Password: pass || ''
+                    }
+                };
+                if (type === 'Exchange') payload.EmailAccount.Exchange = { Server: host, Username: user, Password: pass };
+                return payload;
+            }
+
+            function buildAPN(name, user, pass, proxy) {
+                if (!name) return null;
+                return {
+                    PayloadType: 'com.apple.apn.managed',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.apn.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'APN (' + name + ')',
+                    PayloadDescription: 'Cấu hình APN',
+                    APN: { Name: name, Username: user || '', Password: pass || '', Proxy: proxy || '' }
+                };
+            }
+
+            function buildWebClip(url, label, icon) {
+                if (!url) return null;
+                const wc = {
+                    PayloadType: 'com.apple.webClip',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.webclip.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'WebClip',
+                    PayloadDescription: 'Đường dẫn nhanh',
+                    URL: url,
+                    Label: label || 'Web'
+                };
+                if (icon) wc.Icon = icon;
+                return wc;
+            }
+
+            function buildCalDAV(host, port, ssl, path, user, pass) {
+                if (!host) return null;
+                return {
+                    PayloadType: 'com.apple.caldav.account',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.caldav.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'CalDAV',
+                    PayloadDescription: 'Tài khoản lịch',
+                    CalDAV: {
+                        Host: host,
+                        Port: parseInt(port) || 443,
+                        SSL: (ssl === 'YES'),
+                        Path: path || '/',
+                        Username: user || '',
+                        Password: pass || ''
+                    }
+                };
+            }
+
+            function buildCardDAV(host, port, ssl, path, user, pass) {
+                if (!host) return null;
+                return {
+                    PayloadType: 'com.apple.carddav.account',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.carddav.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'CardDAV',
+                    PayloadDescription: 'Tài khoản danh bạ',
+                    CardDAV: {
+                        Host: host,
+                        Port: parseInt(port) || 443,
+                        SSL: (ssl === 'YES'),
+                        Path: path || '/',
+                        Username: user || '',
+                        Password: pass || ''
+                    }
+                };
+            }
+
+            function buildLDAP(host, port, ssl, base, user, pass) {
+                if (!host) return null;
+                return {
+                    PayloadType: 'com.apple.ldap.account',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.ldap.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'LDAP',
+                    PayloadDescription: 'Tài khoản LDAP',
+                    LDAP: {
+                        Host: host,
+                        Port: parseInt(port) || 389,
+                        SSL: (ssl === 'YES'),
+                        SearchBase: base || 'dc=example,dc=com',
+                        Username: user || '',
+                        Password: pass || ''
+                    }
+                };
+            }
+
+            function buildGlobalProxy(host, port, user, pass, bypass) {
+                if (!host) return null;
+                const proxy = {
+                    PayloadType: 'com.apple.proxy.http.global',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.proxy.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Global HTTP Proxy',
+                    PayloadDescription: 'Proxy toàn cầu',
+                    ProxyServer: host,
+                    ProxyPort: parseInt(port) || 8080
+                };
+                if (user) proxy.ProxyUsername = user;
+                if (pass) proxy.ProxyPassword = pass;
+                if (bypass) proxy.ProxyBypass = bypass;
+                return proxy;
+            }
+
+            function buildDNS(servers, search) {
+                if (!servers) return null;
+                const list = servers.split(',').map(s => s.trim()).filter(Boolean);
+                if (list.length === 0) return null;
+                return {
+                    PayloadType: 'com.apple.dns.managed',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.dns.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'DNS Proxy',
+                    PayloadDescription: 'Cấu hình DNS',
+                    DNSServers: list,
+                    SearchDomains: search ? search.split(',').map(s => s.trim()).filter(Boolean) : []
+                };
+            }
+
+            function buildSSO(type, realm, kdc, url) {
+                if (!realm && !url) return null;
+                const payload = {
+                    PayloadType: 'com.apple.extensiblesso',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.sso.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Single Sign‑On',
+                    PayloadDescription: 'SSO Extension'
+                };
+                if (type === 'Kerberos') {
+                    payload.Kerberos = { Realm: realm || 'EXAMPLE.COM', KDC: kdc || '' };
+                } else if (type === 'OAuth') {
+                    payload.OAuth2 = { AuthorizeURL: url || '' };
+                }
+                return payload;
+            }
+
+            function buildAirPrint(name, ip, port, desc) {
+                if (!ip) return null;
+                return {
+                    PayloadType: 'com.apple.airprint',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.airprint.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'AirPrint',
+                    PayloadDescription: 'Máy in AirPrint',
+                    AirPrint: {
+                        PrinterName: name || 'Printer',
+                        IPAddress: ip,
+                        Port: parseInt(port) || 631,
+                        Description: desc || ''
+                    }
+                };
+            }
+
+            function buildTrustSettings(certBase64, purpose) {
+                if (!certBase64) return null;
+                return {
+                    PayloadType: 'com.apple.security.trustsettings',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.trust.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Trust Settings',
+                    PayloadDescription: 'Chứng chỉ gốc tin cậy',
+                    TrustSettings: [
+                        { Certificate: certBase64, Purpose: purpose || 'SSL' }
+                    ]
+                };
+            }
+
+            function buildRestrictionsAdvanced(obj) {
+                const r = {};
+                const map = {
+                    restCamera: 'allowCamera',
+                    restAppStore: 'allowAppStore',
+                    restSafari: 'allowSafari',
+                    restAirDrop: 'allowAirDrop',
+                    restBluetooth: 'allowBluetooth',
+                    restIMessage: 'allowIMessage',
+                    restFaceTime: 'allowFaceTime',
+                    restITunes: 'allowITunes',
+                    restSiri: 'allowSiri',
+                    restAirPlay: 'allowAirPlay',
+                    restGameCenter: 'allowGameCenter',
+                    restWallet: 'allowWallet',
+                    restAppRemoval: 'allowAppRemoval',
+                    restInAppPurchase: 'allowInAppPurchase',
+                    restCloudBackup: 'allowCloudBackup',
+                    restVPN: 'allowVPN',
+                    restPasscode: 'allowPasscodeModification',
+                    restUSB: 'allowUSB'
+                };
+                for (const [key, val] of Object.entries(obj)) {
+                    if (val && map[key]) {
+                        r[map[key]] = (val === 'YES');
+                    }
+                }
+                if (Object.keys(r).length === 0) return null;
+                return {
+                    PayloadType: 'com.apple.applicationaccess',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.restrictions.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Hạn chế',
+                    PayloadDescription: 'Các hạn chế thiết bị',
+                    ...r
+                };
+            }
+
+            function buildCertificate(certBase64, password) {
+                if (!certBase64) return null;
+                const p = {
+                    PayloadType: 'com.apple.security.pkcs12',
+                    PayloadVersion: 1,
+                    PayloadIdentifier: 'com.example.cert.' + uuidv4().slice(0, 8),
+                    PayloadUUID: uuidv4(),
+                    PayloadDisplayName: 'Chứng chỉ',
+                    PayloadDescription: 'Chứng chỉ PKCS12',
+                    PayloadContent: certBase64
+                };
+                if (password) p.PayloadPassword = password;
+                return p;
+            }
+
+            // ---------- LẤY TẤT CẢ PAYLOAD ----------
+            function buildAllPayloads() {
+                const pl = [];
+                if (document.getElementById('chk-wifi').checked) {
+                    const w = buildWiFi(
+                        document.getElementById('ssid').value,
+                        document.getElementById('pass').value,
+                        document.getElementById('encrypt').value
+                    );
+                    if (w) pl.push(w);
+                }
+                if (document.getElementById('chk-vpn').checked) {
+                    const v = buildVPN(
+                        document.getElementById('vpnType').value,
+                        document.getElementById('vpnServer').value,
+                        document.getElementById('vpnAccount').value,
+                        document.getElementById('vpnPassword').value,
+                        document.getElementById('vpnSecret').value,
+                        document.getElementById('vpnEncryption').value
+                    );
+                    if (v) pl.push(v);
+                }
+                if (document.getElementById('chk-mail').checked) {
+                    const m = buildMail(
+                        document.getElementById('mailType').value,
+                        document.getElementById('mailHost').value,
+                        document.getElementById('mailPort').value,
+                        document.getElementById('mailSSL').value,
+                        document.getElementById('mailUser').value,
+                        document.getElementById('mailPass').value
+                    );
+                    if (m) pl.push(m);
+                }
+                if (document.getElementById('chk-apn').checked) {
+                    const a = buildAPN(
+                        document.getElementById('apnName').value,
+                        document.getElementById('apnUser').value,
+                        document.getElementById('apnPass').value,
+                        document.getElementById('apnProxy').value
+                    );
+                    if (a) pl.push(a);
+                }
+                if (document.getElementById('chk-webclip').checked) {
+                    const wc = buildWebClip(
+                        document.getElementById('webclipURL').value,
+                        document.getElementById('webclipLabel').value,
+                        document.getElementById('webclipIcon').value
+                    );
+                    if (wc) pl.push(wc);
+                }
+                if (document.getElementById('chk-caldav').checked) {
+                    const cd = buildCalDAV(
+                        document.getElementById('caldavHost').value,
+                        document.getElementById('caldavPort').value,
+                        document.getElementById('caldavSSL').value,
+                        document.getElementById('caldavPath').value,
+                        document.getElementById('caldavUser').value,
+                        document.getElementById('caldavPass').value
+                    );
+                    if (cd) pl.push(cd);
+                }
+                if (document.getElementById('chk-carddav').checked) {
+                    const cdd = buildCardDAV(
+                        document.getElementById('carddavHost').value,
+                        document.getElementById('carddavPort').value,
+                        document.getElementById('carddavSSL').value,
+                        document.getElementById('carddavPath').value,
+                        document.getElementById('carddavUser').value,
+                        document.getElementById('carddavPass').value
+                    );
+                    if (cdd) pl.push(cdd);
+                }
+                if (document.getElementById('chk-ldap').checked) {
+                    const ld = buildLDAP(
+                        document.getElementById('ldapHost').value,
+                        document.getElementById('ldapPort').value,
+                        document.getElementById('ldapSSL').value,
+                        document.getElementById('ldapBase').value,
+                        document.getElementById('ldapUser').value,
+                        document.getElementById('ldapPass').value
+                    );
+                    if (ld) pl.push(ld);
+                }
+                if (document.getElementById('chk-proxy').checked) {
+                    const pr = buildGlobalProxy(
+                        document.getElementById('proxyHost').value,
+                        document.getElementById('proxyPort').value,
+                        document.getElementById('proxyUser').value,
+                        document.getElementById('proxyPass').value,
+                        document.getElementById('proxyBypass').value
+                    );
+                    if (pr) pl.push(pr);
+                }
+                if (document.getElementById('chk-dns').checked) {
+                    const dns = buildDNS(
+                        document.getElementById('dnsServers').value,
+                        document.getElementById('dnsSearch').value
+                    );
+                    if (dns) pl.push(dns);
+                }
+                if (document.getElementById('chk-sso').checked) {
+                    const sso = buildSSO(
+                        document.getElementById('ssoType').value,
+                        document.getElementById('ssoRealm').value,
+                        document.getElementById('ssoKDC').value,
+                        document.getElementById('ssoURL').value
+                    );
+                    if (sso) pl.push(sso);
+                }
+                if (document.getElementById('chk-airprint').checked) {
+                    const air = buildAirPrint(
+                        document.getElementById('airprintName').value,
+                        document.getElementById('airprintIP').value,
+                        document.getElementById('airprintPort').value,
+                        document.getElementById('airprintDesc').value
+                    );
+                    if (air) pl.push(air);
+                }
+                if (document.getElementById('chk-trust').checked) {
+                    const trust = buildTrustSettings(
+                        document.getElementById('trustCert').value.trim(),
+                        document.getElementById('trustPurpose').value
+                    );
+                    if (trust) pl.push(trust);
+                }
+                if (document.getElementById('chk-restrictions').checked) {
+                    const restObj = {
+                        restCamera: document.getElementById('restCamera').value,
+                        restAppStore: document.getElementById('restAppStore').value,
+                        restSafari: document.getElementById('restSafari').value,
+                        restAirDrop: document.getElementById('restAirDrop').value,
+                        restBluetooth: document.getElementById('restBluetooth').value,
+                        restIMessage: document.getElementById('restIMessage').value,
+                        restFaceTime: document.getElementById('restFaceTime').value,
+                        restITunes: document.getElementById('restITunes').value,
+                        restSiri: document.getElementById('restSiri').value,
+                        restAirPlay: document.getElementById('restAirPlay').value,
+                        restGameCenter: document.getElementById('restGameCenter').value,
+                        restWallet: document.getElementById('restWallet').value,
+                        restAppRemoval: document.getElementById('restAppRemoval').value,
+                        restInAppPurchase: document.getElementById('restInAppPurchase').value,
+                        restCloudBackup: document.getElementById('restCloudBackup').value,
+                        restVPN: document.getElementById('restVPN').value,
+                        restPasscode: document.getElementById('restPasscode').value,
+                        restUSB: document.getElementById('restUSB').value
+                    };
+                    const r = buildRestrictionsAdvanced(restObj);
+                    if (r) pl.push(r);
+                }
+                return pl;
+            }
+
+            // ---------- SINH PLIST ----------
+            function generatePlist(displayName, identifier, org, desc, type, payloads) {
+                const root = {
+                    PayloadDisplayName: displayName || 'Hồ sơ Luxe',
+                    PayloadIdentifier: identifier || 'com.example.luxe',
+                    PayloadOrganization: org || 'Công ty ABC',
+                    PayloadDescription: desc || 'Hồ sơ đa chức năng',
+                    PayloadType: type || 'Configuration',
+                    PayloadVersion: 1,
+                    PayloadUUID: uuidv4(),
+                    PayloadRemovalDisallowed: false,
+                    PayloadContent: payloads
+                };
+                let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+                xml += '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n';
+                xml += '<plist version="1.0">\n';
+                xml += '<dict>\n';
+                xml += dictToXML(root, '  ');
+                xml += '</dict>\n';
+                xml += '</plist>';
+                return xml;
+            }
+
+            // ---------- CÁC HÀM GLOBAL ----------
+            window.togglePayload = function(id) {
+                const chk = document.getElementById('chk-' + id);
+                const container = document.getElementById('payload-' + id);
+                if (chk && container) {
+                    if (chk.checked) {
+                        container.classList.remove('payload-disabled');
+                        container.classList.add('payload-enabled');
+                    } else {
+                        container.classList.remove('payload-enabled');
+                        container.classList.add('payload-disabled');
+                    }
+                }
+            };
+
+            window.toggleCard = function(header) {
+                const body = header.nextElementSibling;
+                const toggle = header.querySelector('.card-toggle');
+                if (body.classList.contains('open')) {
+                    body.classList.remove('open');
+                    toggle.textContent = '▶';
+                } else {
+                    body.classList.add('open');
+                    toggle.textContent = '▼';
+                }
+            };
+
+            window.toggleTheme = function() {
+                document.body.classList.toggle('light');
+            };
+
+            window.scrollToSection = function(id) {
+                const el = document.getElementById(id);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.querySelectorAll('.sidebar-item').forEach(it => it.classList.remove('active'));
+                const target = document.querySelector(`.sidebar-item[onclick*="${id}"]`);
+                if (target) target.classList.add('active');
+            };
+
+            document.getElementById('certFile').addEventListener('change', function(e) {
+                const fake = document.getElementById('certFake');
+                fake.textContent = this.files && this.files.length > 0 ? this.files[0].name : 'Chưa chọn file';
+            });
+
+            let lastPlist = '';
+
+            window.generateAndDownload = async function() {
+                let payloads = buildAllPayloads();
+                if (document.getElementById('chk-cert').checked) {
+                    const certFileInput = document.getElementById('certFile');
+                    const certDataManual = document.getElementById('certData').value.trim();
+                    const certPassword = document.getElementById('certPassword').value;
+                    let certBase64 = null;
+                    if (certFileInput.files && certFileInput.files.length > 0) {
+                        try { certBase64 = await readFileAsBase64(certFileInput.files[0]); } catch (e) {}
+                    } else if (certDataManual) {
+                        certBase64 = certDataManual;
+                    }
+                    const cert = buildCertificate(certBase64, certPassword);
+                    if (cert) payloads.push(cert);
+                }
+                const displayName = document.getElementById('displayName').value;
+                const identifier = document.getElementById('identifier').value;
+                const org = document.getElementById('org').value;
+                const desc = document.getElementById('desc').value;
+                const type = document.getElementById('type').value;
+                const plistString = generatePlist(displayName, identifier, org, desc, type, payloads);
+                lastPlist = plistString;
+
+                incrementUsage();
+
+                const blob = new Blob([plistString], { type: 'application/x-apple-aspen-config' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'profile_luxe.mobileconfig';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            };
+
+            window.previewPlist = function() {
+                if (!lastPlist) {
+                    alert('Hãy tạo hồ sơ trước (bấm "Tải .mobileconfig") để có dữ liệu xem trước.');
+                    return;
+                }
+                document.getElementById('previewText').value = lastPlist;
+                document.getElementById('previewModal').classList.add('active');
+            };
+
+            window.closePreview = function() {
+                document.getElementById('previewModal').classList.remove('active');
+            };
+
+            document.getElementById('previewModal').addEventListener('click', function(e) {
+                if (e.target === this) closePreview();
+            });
+
+            // ---------- KHỞI TẠO ----------
+            document.getElementById('todayKeyDisplay').textContent = getTodayKey();
+
+            if (isAuthenticated()) {
+                showApp();
+                loadUsage();
+            } else {
+                showLogin();
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('mainNavbar').style.display = 'none';
+            }
+
+            document.querySelectorAll('.card-body:not(.open)').forEach(el => el.classList.add('open'));
+            document.querySelectorAll('.card-toggle').forEach(el => el.textContent = '▼');
+
+            const ids = ['wifi', 'vpn', 'mail', 'apn', 'webclip', 'caldav', 'carddav', 'ldap', 'proxy', 'dns', 'sso',
+                'airprint', 'trust', 'restrictions', 'cert'
+            ];
+            ids.forEach(id => {
+                togglePayload(id);
+            });
+            document.getElementById('chk-wifi').checked = true;
+            togglePayload('wifi');
+        })();
+    </script>
+</body>
+</html>
